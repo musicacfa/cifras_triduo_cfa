@@ -17,9 +17,11 @@
     --acorde:#c40000;
   }
   body{margin:0;background:var(--creme);color:var(--texto);
-    font-family:Georgia,'Times New Roman',serif;
+    font-family:Georgia,'Times New Roman',serif;overflow-x:clip;
     padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
-  main{max-width:860px;margin:0 auto;padding:18px 14px 110px}
+  main{max-width:860px;margin:0 auto;
+    padding:18px max(14px,env(safe-area-inset-right,0px)) 110px
+            max(14px,env(safe-area-inset-left,0px))}
   .capa{text-align:center;padding:26px 8px 10px}
   .capa .data{color:var(--navy);letter-spacing:.22em;font-size:.82rem;text-transform:uppercase}
   .capa h1{color:var(--vinho);font-size:2rem;margin:.35em 0 .15em;line-height:1.15}
@@ -33,7 +35,7 @@
     -webkit-print-color-adjust:exact;print-color-adjust:exact}
   .dia-num{color:var(--vinho);font-size:2.6rem;font-weight:bold;line-height:1;
     padding-right:16px;border-right:2px solid rgba(109,20,32,.45)}
-  .dia-txt{font-size:clamp(1.05rem,4.6vw,1.35rem);font-weight:bold;
+  .dia-txt{font-size:clamp(1.05rem,4.6vw,1.35rem);font-weight:bold;min-width:0;
     letter-spacing:.1em;text-transform:uppercase;line-height:1.25}
   .dia-txt small{display:block;font-size:.8rem;font-weight:normal;
     letter-spacing:.13em;margin-top:3px;color:#4a3a10}
@@ -43,22 +45,33 @@
   .indice{list-style:none;margin:0;padding:0}
   .indice li{border-bottom:1px solid #e6dcc4}
   .indice button{all:unset;display:flex;gap:14px;align-items:baseline;width:100%;
-    padding:14px 6px;cursor:pointer;min-height:44px}
+    padding:14px 6px;cursor:pointer;min-height:44px;text-align:left}
   .indice .num{color:var(--dourado);font-weight:bold;min-width:1.6em;text-align:right}
   .indice .mom{color:var(--navy);font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;min-width:8.2em}
-  .indice .tit{color:var(--vinho);font-size:1.12rem}
+  .indice .tit{color:var(--vinho);font-size:1.12rem;min-width:0;overflow-wrap:break-word}
   /* Oração Eucarística no índice (três dias): mesmo tamanho de
      fonte de todos os outros momentos (.mom), caixa alta; só a
      cor fica preta. O nome da música é "Respostas". */
   .indice .mom.oe{color:#000}
-  @media(max-width:560px){.indice .mom{min-width:0}.indice button{flex-wrap:wrap;gap:4px 10px}}
+  /* Celular em pé: índice em duas colunas (número | momento
+     sobre o título), pra momento comprido ("Renovação da
+     Consagração") não empurrar o título pra fora nem quebrar
+     desalinhado; linha inteira tocável. */
+  @media screen and (max-width:560px){
+    .indice button{display:grid;grid-template-columns:1.7em minmax(0,1fr);
+      column-gap:10px;row-gap:1px;padding:11px 4px;align-items:baseline}
+    .indice .num{grid-row:1/3;min-width:0}
+    .indice .mom{min-width:0}
+    .indice .tit{font-size:1.08rem}
+  }
   .pagina{background:var(--papel);border:1px solid #e6dcc4;border-radius:6px;
     padding:22px 20px 26px;box-shadow:0 2px 10px rgba(80,60,20,.08)}
   .cabeca{display:flex;gap:16px;align-items:flex-start}
   .cabeca .txt{flex:1;min-width:0}
   .momento{color:var(--navy);letter-spacing:.2em;font-size:.8rem;text-transform:uppercase}
-  h2.titulo{color:var(--vinho);font-size:1.7rem;margin:.2em 0 .1em;line-height:1.15}
-  .meta{color:#6b5f45;font-style:italic}
+  h2.titulo{color:var(--vinho);font-size:1.7rem;margin:.2em 0 .1em;line-height:1.15;
+    overflow-wrap:break-word}
+  .meta{color:#6b5f45;font-style:italic;overflow-wrap:break-word}
   .meta b{color:var(--navy);font-style:normal}
   .fio2{height:2px;background:var(--dourado);border:0;margin:10px 0 12px}
   .diag{float:right;width:88px;text-align:center;color:var(--texto);margin:0 0 12px 16px}
@@ -167,11 +180,102 @@
   .fontes a{color:var(--navy);padding:6px 0;display:inline-block}
   nav.barra{position:fixed;left:0;right:0;bottom:0;background:rgba(250,245,234,.96);
     border-top:1px solid #e0d3b2;display:flex;align-items:center;gap:8px;
-    padding:8px 12px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    padding:8px max(12px,env(safe-area-inset-right,0px))
+            calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))
+            max(12px,env(safe-area-inset-left,0px))}
   nav.barra button{font-family:inherit;font-size:1rem;min-height:44px;padding:8px 16px;
+    white-space:nowrap;flex:none;
     border:1px solid var(--dourado);border-radius:6px;background:var(--papel);color:var(--vinho);cursor:pointer}
   nav.barra button:disabled{opacity:.35;cursor:default}
-  nav.barra .pos{flex:1;text-align:center;color:var(--navy);font-size:.92rem}
+  nav.barra .pos{flex:1;min-width:0;text-align:center;color:var(--navy);
+    font-size:.92rem;line-height:1.25}
+  /* Transposição de tom: controle discreto logo abaixo do fio,
+     na página de cada música, nas cores da folha. */
+  .tom-ctl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+  .tom-ctl .tom-rot{color:var(--navy);letter-spacing:.14em;font-size:.8rem;
+    text-transform:uppercase}
+  .tom-ctl button{font-family:inherit;font-size:1.05rem;min-height:44px;min-width:44px;
+    padding:6px 14px;border:1px solid var(--dourado);border-radius:6px;
+    background:var(--papel);color:var(--vinho);cursor:pointer}
+  .tom-ctl button:disabled{opacity:.35;cursor:default}
+  .tom-ctl .tom-val{min-width:6.2em;text-align:center;color:var(--vinho);font-weight:bold}
+  .tom-ctl .tom-nota{color:#6b5f45;font-style:italic;font-size:.9rem}
+  /* Zoom da letra (A− / A+), na mesma linha dos botões de tom:
+     aumenta ou diminui a fonte da cifra em passos sobre o
+     tamanho automático, sem precisar de pinça. */
+  .tom-ctl .zoom-grupo{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .tom-ctl .zoom-val{min-width:3.8em}
+  .tom-ctl .zoom-menos,.tom-ctl .zoom-mais{font-weight:bold}
+  /* Acima de 100% a linha mais longa passa da largura da folha:
+     em vez de cortar, a cifra rola na horizontal (só na tela;
+     na impressão volta o tamanho padrão). */
+  @media screen{
+    /* section.folha.zoom pra vencer também o overflow:visible
+       do Ato Penitencial, senão a cifra ampliada passa por
+       baixo do diagrama em vez de rolar. */
+    section.folha.zoom pre.cifra{overflow-x:auto;overflow-y:hidden;
+      -webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+    /* Com a letra ampliada, o corpo da cifra desce pra baixo
+       do diagrama e usa a largura cheia da folha, em vez de
+       ficar preso na coluna estreita ao lado dele (Ato
+       Penitencial, Salmos, Ação de Graças do dia 27). */
+    section.folha.zoom[data-dia] pre.cifra.resto{clear:right}
+  }
+  /* Celular em pé (360–430px): folha usa quase a largura toda
+     (margens menores = cifra maior), cabeçalho enxuto e os
+     controles de tom/letra em grade de três linhas certas —
+     Tom − valor +, Letra A− % A+, e os dois botões de voltar
+     lado a lado — em vez de quebrar em quatro/cinco linhas
+     desalinhadas empurrando a cifra pra baixo. Todos os
+     botões com 44px de altura, tocáveis. */
+  @media screen and (max-width:560px){
+    main{padding:12px max(10px,env(safe-area-inset-right,0px)) 96px
+                 max(10px,env(safe-area-inset-left,0px))}
+    .pagina{padding:18px 14px 22px}
+    .pagina .dia{margin-bottom:14px;padding:9px 12px;gap:12px}
+    .pagina .dia-num{font-size:1.9rem;padding-right:12px}
+    .capa{padding:18px 4px 6px}
+    .capa .data{font-size:.74rem;letter-spacing:.15em}
+    .capa h1{font-size:1.78rem}
+    .dia{gap:12px;padding:10px 12px}
+    .dia-num{font-size:2.1rem;padding-right:12px}
+    .momento{font-size:.74rem;letter-spacing:.16em}
+    h2.titulo{font-size:1.45rem}
+    .tom-ctl{display:grid;grid-template-columns:auto 44px minmax(0,1fr) 44px;
+      align-items:center;gap:6px;margin-bottom:12px}
+    .tom-ctl .zoom-grupo{display:contents}
+    .tom-ctl button{padding:6px 10px;font-size:1rem;min-width:44px}
+    .tom-ctl .tom-val{min-width:0;font-size:.98rem;white-space:nowrap}
+    .tom-ctl .zoom-val{min-width:0}
+    .tom-ctl .tom-reset{grid-row:3;grid-column:1/3}
+    .tom-ctl .zoom-reset{grid-row:3;grid-column:3/5}
+    .tom-ctl .tom-nota{grid-row:4;grid-column:1/-1}
+    nav.barra{gap:6px;
+      padding-left:max(8px,env(safe-area-inset-left,0px));
+      padding-right:max(8px,env(safe-area-inset-right,0px))}
+    nav.barra button{padding:8px 10px;font-size:.95rem}
+    nav.barra .pos{font-size:.84rem}
+  }
+  @media screen and (max-width:400px){
+    nav.barra button{padding:8px 8px;font-size:.92rem}
+    .tom-ctl .tom-rot{letter-spacing:.08em}
+  }
+  /* Tablet em pé (768–1024px): folha mais larga que o teto do
+     celular/desktop estreito e respiro maior; a fonte da
+     cifra acompanha no script (teto maior em pé). */
+  @media screen and (orientation:portrait) and (min-width:700px){
+    main{max-width:980px;padding-top:22px}
+    .pagina{padding:24px 26px 28px}
+    .capa h1{font-size:2.35rem}
+    .capa .sub{font-size:1.08rem}
+    h2.titulo{font-size:1.9rem}
+    .momento{font-size:.85rem}
+    .diag{width:100px}
+    .indice button{padding:15px 6px}
+    .indice .tit{font-size:1.2rem}
+    .indice .mom{font-size:.82rem}
+    nav.barra button{padding:8px 20px}
+  }
   .oculto{display:none}
   /* Tablet deitado (paisagem): usa a largura toda, fonte maior,
      cabeçalho mais compacto pra caber mais cifra na altura. */
@@ -194,8 +298,8 @@
     nav.barra{padding-top:6px}
     nav.barra button{font-size:1.05rem;padding:8px 22px}
   }
-  @media screen and (orientation:landscape) and (min-width:1000px){
-    .indice{columns:2;column-gap:52px}
+  @media screen and (orientation:landscape) and (min-width:900px){
+    .indice{columns:2;column-gap:48px}
     .indice li{break-inside:avoid}
   }
   /* Celular deitado (paisagem com altura curta, ex. 844×390 e
@@ -221,6 +325,14 @@
     .fio2{margin:6px 0 8px}
     .diag{width:76px;margin:0 0 8px 12px}
     section[data-momento="Ato Penitencial"] .diag{width:72px;margin-left:12px}
+    /* Deitado sobra largura: controles voltam a uma linha só,
+       mesmo se a largura cair na faixa do celular em pé. */
+    .tom-ctl{display:flex;gap:6px;margin-bottom:10px}
+    .tom-ctl .zoom-grupo{display:inline-flex}
+    .tom-ctl .tom-reset,.tom-ctl .zoom-reset,.tom-ctl .tom-nota{
+      grid-row:auto;grid-column:auto}
+    .indice button{display:flex}
+    .indice .num{grid-row:auto}
     pre.cifra{line-height:1.4}
     .capa{padding:10px 8px 2px}
     .capa h1{font-size:1.7rem}
@@ -239,7 +351,7 @@
   }
   @media print{
     @page{size:portrait}
-    body{background:#fff} nav.barra{display:none}
+    body{background:#fff} nav.barra,.tom-ctl{display:none}
     main{padding:0;max-width:none}
     .folha.oculto{display:block}
     .pagina{box-shadow:none;border:0;page-break-after:always}
@@ -1950,6 +2062,14 @@ Tenho por ti        fraterno amor</pre>
 <script>
 var folhas = Array.prototype.slice.call(document.querySelectorAll('.folha'));
 var atual = -1;
+/* Zoom da letra por música, em passos sobre o tamanho
+   automático calculado em ajustarFonte(): 0 = padrão (100%),
+   cada passo multiplica ou divide por 1,12, de −6 (51%) a
+   +6 (197%). Fica guardado por folha enquanto a página está
+   aberta; voltar à música mantém o zoom escolhido nela. */
+var ZOOM_PASSO = 1.12, ZOOM_LIMITE = 6;
+var zoomPassos = folhas.map(function(){ return 0; });
+var imprimindo = false;
 function ajustarFonte(){
   if(atual<0) return;
   var pre = folhas[atual].querySelector('pre.cifra[data-maxcol]');
@@ -1965,7 +2085,12 @@ function ajustarFonte(){
   var vw = (window.visualViewport && window.visualViewport.width) || window.innerWidth;
   var vh = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
   var deitado = vw > vh;
-  var fs = Math.min(deitado ? 26 : 19, largura/(max*0.6));
+  /* Teto da fonte: celular em pé 19px, tablet em pé 22px,
+     deitado (celular ou tablet) 26px. A largura útil perde
+     3px de folga pra linha mais longa não raspar o último
+     caractere na borda direita (Glória/Entrada encostavam). */
+  var teto = deitado ? 26 : (vw >= 700 ? 22 : 19);
+  var fs = Math.min(teto, (largura-3)/(max*0.6));
   /* Ato Penitencial (nos três dias): um pouco menor que as outras,
      que ele estava grande demais em relação a elas. E a cifra sobe
      pra junto da introdução, ao lado do diagrama: a fonte também
@@ -1996,7 +2121,7 @@ function ajustarFonte(){
      verdade em qualquer tela — 1,18×, com teto maior (22px em
      pé, 30px deitado) — sem cortar observação nenhuma. */
   if(folhas[atual].getAttribute('data-momento') === 'Oração Eucarística'){
-    fs = Math.min(fs*1.18, deitado ? 30 : 22, largura/(43*0.6));
+    fs = Math.min(fs*1.18, deitado ? 30 : (vw >= 700 ? 25 : 22), (largura-3)/(43*0.6));
   }
   /* Salmos dos três dias: só a letra do corpo (a partir do R.
      do refrão) diminui um pouco, 0,92×; a linha do "Começa:"
@@ -2009,24 +2134,70 @@ function ajustarFonte(){
      folhas[atual].getAttribute('data-dia') === '25/12'){
     fs *= 0.92;
   }
+  /* Zoom manual (A− / A+) por cima do tamanho automático:
+     girar a tela recalcula a base e o zoom continua valendo.
+     Na impressão o zoom não entra, pra folha sair no padrão.
+     Acima de 100% a folha ganha a classe .zoom e a cifra
+     rola na horizontal em vez de cortar a linha mais longa. */
+  var zoom = imprimindo ? 1 : Math.pow(ZOOM_PASSO, zoomPassos[atual] || 0);
+  fs *= zoom;
+  folhas[atual].classList.toggle('zoom', zoom > 1);
   var salmo = folhas[atual].getAttribute('data-momento') === 'Salmo';
-  folhas[atual].querySelectorAll('pre.cifra').forEach(function(el){
-    var f = (salmo && el.classList.contains('resto')) ? fs*0.92 : fs;
-    el.style.fontSize = Math.max(4.8, f)+'px';
-  });
+  var pres = folhas[atual].querySelectorAll('pre.cifra');
+  function aplicarFs(tamanho){
+    pres.forEach(function(el){
+      var f = (salmo && el.classList.contains('resto')) ? tamanho*0.92 : tamanho;
+      el.style.fontSize = Math.max(4.8, f)+'px';
+    });
+  }
+  aplicarFs(fs);
+  /* Conferência medida na tela: se alguma linha ainda passar
+     da caixa dela — a introdução com ícones ao lado do
+     diagrama (Salmo 97 no celular, o ")" sumia atrás do
+     diagrama), fonte monoespaçada um fio mais larga que
+     0,6em, transposição que alongou a linha — encolhe só o
+     necessário pra caber inteira, sem cortar nada. Com a
+     letra ampliada (zoom > 100%) a rolagem horizontal é de
+     propósito e esta conferência não entra. */
+  if(zoom <= 1){
+    for(var tentativa = 0; tentativa < 3; tentativa++){
+      var razao = 1;
+      pres.forEach(function(el){
+        if(el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 1){
+          razao = Math.min(razao, el.clientWidth/el.scrollWidth);
+        }
+      });
+      if(razao >= 1) break;
+      fs *= razao*0.995;
+      aplicarFs(fs);
+    }
+  }
+}
+/* Posição na barra de baixo: no celular em pé vai curta
+   ("31 de 39 · 27/12" — o momento já está no cabeçalho da
+   folha), senão a barra quebra em três linhas e aperta os
+   botões; em tela larga vai completa, com o momento. */
+function atualizarPos(){
+  var pos = document.getElementById('pos');
+  var estreito = window.innerWidth < 560;
+  if(atual<0){
+    pos.textContent = estreito ? folhas.length+' músicas'
+                               : 'Índice · '+folhas.length+' músicas';
+  }else if(estreito){
+    pos.textContent = (atual+1)+' de '+folhas.length+' · '+
+      folhas[atual].getAttribute('data-dia');
+  }else{
+    pos.textContent = (atual+1)+' de '+folhas.length+' · '+
+      folhas[atual].getAttribute('data-momento')+' · '+
+      folhas[atual].getAttribute('data-dia');
+  }
 }
 function mostrar(i){
   atual = i;
   document.getElementById('capa').classList.toggle('oculto', i>=0);
   folhas.forEach(function(f,j){ f.classList.toggle('oculto', j!==i); });
-  var pos = document.getElementById('pos');
-  if(i<0){
-    pos.textContent = 'Índice · '+folhas.length+' músicas';
-  }else{
-    pos.textContent = (i+1)+' de '+folhas.length+' · '+
-      folhas[i].getAttribute('data-momento')+' · '+folhas[i].getAttribute('data-dia');
-    ajustarFonte();
-  }
+  atualizarPos();
+  if(i>=0) ajustarFonte();
   document.getElementById('btn-ant').disabled = i<0;
   document.getElementById('btn-prox').disabled = i>=folhas.length-1;
   window.scrollTo(0,0);
@@ -2042,13 +2213,18 @@ document.addEventListener('keydown', function(e){
   if(e.key==='ArrowRight' && atual<folhas.length-1) mostrar(atual+1);
   if(e.key==='ArrowLeft' && atual>=0) mostrar(atual-1);
 });
-var tx=null, ty=null;
+var tx=null, ty=null, txRolavel=false;
 document.addEventListener('touchstart', function(e){
   if(e.touches.length!==1){ tx=null; return; }
   tx=e.touches[0].clientX; ty=e.touches[0].clientY;
+  /* Com a letra ampliada, arrastar sobre a cifra é pra rolar
+     a linha na horizontal, não pra trocar de música. */
+  var alvo = e.target && e.target.closest ? e.target.closest('pre.cifra') : null;
+  txRolavel = !!(alvo && alvo.scrollWidth > alvo.clientWidth + 1);
 },{passive:true});
 document.addEventListener('touchend', function(e){
   if(tx===null || atual<0) return;
+  if(txRolavel){ tx=null; txRolavel=false; return; }
   var dx=e.changedTouches[0].clientX-tx, dy=e.changedTouches[0].clientY-ty;
   tx=null;
   if(Math.abs(dx)>70 && Math.abs(dx)>Math.abs(dy)*1.6){
@@ -2061,12 +2237,17 @@ document.addEventListener('touchend', function(e){
    rotação, e também escuta o visualViewport e a troca de
    orientação, pra cifra sempre acompanhar a tela. */
 function agendarAjuste(){
+  atualizarPos();
   [0,60,150,300,600].forEach(function(t){
     setTimeout(function(){ requestAnimationFrame(ajustarFonte); }, t);
   });
 }
 window.addEventListener('resize', agendarAjuste);
 window.addEventListener('orientationchange', agendarAjuste);
+/* Imprimir sai no tamanho padrão, mesmo com a letra ampliada
+   na tela; depois de imprimir, o zoom volta. */
+window.addEventListener('beforeprint', function(){ imprimindo = true; ajustarFonte(); });
+window.addEventListener('afterprint', function(){ imprimindo = false; ajustarFonte(); });
 if(window.visualViewport){
   window.visualViewport.addEventListener('resize', agendarAjuste);
 }
@@ -2075,6 +2256,194 @@ if(window.matchMedia){
   if(mqDeitado.addEventListener) mqDeitado.addEventListener('change', agendarAjuste);
   else if(mqDeitado.addListener) mqDeitado.addListener(agendarAjuste);
 }
+/* ---- Transposição de tom, semitom a semitom ----
+   Cada música guarda o seu deslocamento (começa em 0, o tom
+   original) e os botões − / + transpõem todos os acordes
+   (spans .ac) daquela folha, incluindo o baixo invertido
+   (E/G# vira F/A com +1). Letra, observações azuis,
+   antífonas e diagramas não mudam; a linha "Tom:" do
+   cabeçalho acompanha. Como a cifra é monoespaçada e o
+   acorde fica sobre a sílaba, os espaços depois de cada
+   acorde encolhem ou crescem na medida em que o nome muda
+   de tamanho, pra o acorde seguinte continuar na mesma
+   coluna; se não couber, fica um espaço só e o restante da
+   linha desloca o mínimo necessário. Voltar a 0 restaura
+   acordes e espaços exatamente como estavam. Tudo aqui
+   dentro, sem dependência externa: funciona igual no HTML
+   exportado (GitHub). */
+var NOTAS_SUSTENIDO = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+var NOTAS_BEMOL = ['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
+var NOTA_BASE = {C:0, D:2, E:4, F:5, G:7, A:9, B:11};
+function transporNota(nota, semi){
+  var m = /^([A-G])(#|b)?$/.exec(nota);
+  if(!m) return nota;
+  var v = NOTA_BASE[m[1]] + (m[2]==='#' ? 1 : m[2]==='b' ? -1 : 0) + semi;
+  v = ((v % 12) + 12) % 12;
+  /* Quem já era bemol continua em bemol (Bb, Eb); o resto
+     sai em sustenido, como nas cifras da folha. */
+  return (m[2]==='b' ? NOTAS_BEMOL : NOTAS_SUSTENIDO)[v];
+}
+function transporAcorde(txt, semi){
+  if(!semi) return txt;
+  var m = /^([A-G](?:#|b)?)(.*)$/.exec(txt);
+  if(!m) return txt; /* "R.", "REFRÃO:" e afins não são acorde */
+  var resto = m[2], baixo = '';
+  /* Baixo invertido é a nota depois da barra no fim
+     (E/G#, Dm/C); barra seguida de número é extensão
+     (Em7/9, B4(7/9)) e fica como está. */
+  var mb = /\/([A-G](?:#|b)?)$/.exec(resto);
+  if(mb){
+    baixo = '/' + transporNota(mb[1], semi);
+    resto = resto.slice(0, resto.length - mb[0].length);
+  }
+  if(!/^(?:m7M|m7-|m7\/9|m9|m7|m6|m|maj7|7M|7\+|7sus4?|9sus4?|sus[24]?|add9|dim7?|aug|°7?|ø7?|13|11|9|7|6|5|4(?:\(7\/9\))?|7\(4\)|7\/9)?$/.test(resto)){
+    return txt;
+  }
+  return transporNota(m[1], semi) + resto + baixo;
+}
+function maiorLinha(pre){
+  var maior = 0;
+  pre.textContent.split('\n').forEach(function(linha){
+    if(linha.length > maior) maior = linha.length;
+  });
+  return maior;
+}
+folhas.forEach(function(folha, idx){
+  var itens = [];
+  folha.querySelectorAll('pre.cifra').forEach(function(pre){
+    var quebra = true; /* próximo acorde começa linha nova */
+    Array.prototype.forEach.call(pre.childNodes, function(no){
+      if(no.nodeType === 3){
+        if(no.nodeValue.indexOf('\n') >= 0) quebra = true;
+      }else if(no.nodeType === 1){
+        if(no.classList && no.classList.contains('ac')){
+          var prox = no.nextSibling, gapNode = null, origGap = 0, origRest = '';
+          if(prox && prox.nodeType === 3){
+            var mg = /^ +/.exec(prox.nodeValue);
+            /* Só ajusta os espaços quando eles estão na mesma
+               linha do acorde (antes de outro acorde, do FINAL,
+               de uma observação); espaço antes da quebra de
+               linha não alinha nada. */
+            if(mg && prox.nodeValue.charAt(mg[0].length) !== '\n'){
+              gapNode = prox;
+              origGap = mg[0].length;
+              origRest = prox.nodeValue.slice(origGap);
+            }
+          }
+          itens.push({el:no, orig:no.textContent, gapNode:gapNode,
+                      origGap:origGap, origRest:origRest, quebra:quebra});
+          quebra = false;
+        }else if(no.textContent.indexOf('\n') >= 0){
+          quebra = true;
+        }
+      }
+    });
+  });
+  var pres = [];
+  folha.querySelectorAll('pre.cifra[data-maxcol]').forEach(function(pre){
+    pres.push({pre:pre,
+               origMax:parseInt(pre.getAttribute('data-maxcol'),10) || 50,
+               origMaior:maiorLinha(pre)});
+  });
+  var metaTom = null;
+  folha.querySelectorAll('.meta').forEach(function(el){
+    if(/^Tom:/.test(el.textContent)) metaTom = {el:el, orig:el.textContent};
+  });
+  var estado = {semi:0};
+  var ctl = document.createElement('div');
+  ctl.className = 'tom-ctl';
+  ctl.innerHTML = '<span class="tom-rot">Tom</span>' +
+    '<button type="button" class="tom-menos" aria-label="Baixar meio tom">−</button>' +
+    '<span class="tom-val" aria-live="polite">original</span>' +
+    '<button type="button" class="tom-mais" aria-label="Subir meio tom">+</button>' +
+    '<button type="button" class="tom-reset">Tom original</button>' +
+    (folha.querySelector('.diag') ?
+      '<span class="tom-nota oculto">diagrama no tom original</span>' : '') +
+    '<span class="zoom-grupo"><span class="tom-rot">Letra</span>' +
+    '<button type="button" class="zoom-menos" aria-label="Diminuir a letra">A−</button>' +
+    '<span class="tom-val zoom-val" aria-live="polite">100%</span>' +
+    '<button type="button" class="zoom-mais" aria-label="Aumentar a letra">A+</button>' +
+    '<button type="button" class="zoom-reset" aria-label="Voltar ao tamanho padrão da letra">Padrão</button></span>';
+  var fio = folha.querySelector('.fio2');
+  fio.parentNode.insertBefore(ctl, fio.nextSibling);
+  var btnMenos = ctl.querySelector('.tom-menos');
+  var btnMais = ctl.querySelector('.tom-mais');
+  var btnReset = ctl.querySelector('.tom-reset');
+  var val = ctl.querySelector('.tom-val');
+  var nota = ctl.querySelector('.tom-nota');
+  function aplicar(){
+    var semi = estado.semi, shift = 0;
+    itens.forEach(function(it){
+      if(it.quebra) shift = 0;
+      var novo = transporAcorde(it.orig, semi);
+      it.el.textContent = novo;
+      var delta = novo.length - it.orig.length;
+      if(it.gapNode){
+        var gap = it.origGap - delta - shift;
+        var minGap = it.origGap > 0 ? 1 : 0;
+        if(gap < minGap) gap = minGap;
+        it.gapNode.nodeValue = new Array(gap + 1).join(' ') + it.origRest;
+        shift = shift + delta + gap - it.origGap;
+      }else{
+        shift = shift + delta;
+      }
+    });
+    if(metaTom){
+      metaTom.el.textContent = semi === 0 ? metaTom.orig :
+        metaTom.orig.replace(/[A-G](?:#|b)?(?:m7M|m7-|m7|m|7M|7\+|sus|°|ø|\d+)?(?:\/[A-G](?:#|b)?)?/g,
+          function(c){ return transporAcorde(c, semi); });
+    }
+    /* Se alguma linha cresceu além do previsto, o cálculo da
+       fonte passa a contar as colunas novas, pra nada cortar
+       na borda; voltando ao original, volta o valor de antes. */
+    pres.forEach(function(p){
+      var extra = maiorLinha(p.pre) - p.origMaior;
+      p.pre.setAttribute('data-maxcol', p.origMax + (extra > 0 ? extra : 0));
+    });
+    val.textContent = semi === 0 ? 'original' :
+      (semi > 0 ? '+' : '−') + Math.abs(semi) +
+      (Math.abs(semi) === 1 ? ' semitom' : ' semitons');
+    btnReset.disabled = semi === 0;
+    btnMenos.disabled = semi <= -11;
+    btnMais.disabled = semi >= 11;
+    if(nota) nota.classList.toggle('oculto', semi === 0);
+    if(atual === idx) ajustarFonte();
+  }
+  btnMenos.addEventListener('click', function(){
+    if(estado.semi > -11){ estado.semi--; aplicar(); }
+  });
+  btnMais.addEventListener('click', function(){
+    if(estado.semi < 11){ estado.semi++; aplicar(); }
+  });
+  btnReset.addEventListener('click', function(){
+    estado.semi = 0; aplicar();
+  });
+  aplicar();
+  /* Zoom da letra desta música: A− / A+ em passos de 12%
+     sobre o tamanho automático, "Padrão" volta a 100%. */
+  var btnZoomMenos = ctl.querySelector('.zoom-menos');
+  var btnZoomMais = ctl.querySelector('.zoom-mais');
+  var btnZoomReset = ctl.querySelector('.zoom-reset');
+  var zoomVal = ctl.querySelector('.zoom-val');
+  function aplicarZoom(){
+    var p = zoomPassos[idx];
+    zoomVal.textContent = Math.round(100 * Math.pow(ZOOM_PASSO, p)) + '%';
+    btnZoomMenos.disabled = p <= -ZOOM_LIMITE;
+    btnZoomMais.disabled = p >= ZOOM_LIMITE;
+    btnZoomReset.disabled = p === 0;
+    if(atual === idx) ajustarFonte();
+  }
+  btnZoomMenos.addEventListener('click', function(){
+    if(zoomPassos[idx] > -ZOOM_LIMITE){ zoomPassos[idx]--; aplicarZoom(); }
+  });
+  btnZoomMais.addEventListener('click', function(){
+    if(zoomPassos[idx] < ZOOM_LIMITE){ zoomPassos[idx]++; aplicarZoom(); }
+  });
+  btnZoomReset.addEventListener('click', function(){
+    zoomPassos[idx] = 0; aplicarZoom();
+  });
+  aplicarZoom();
+});
 var m = /^#(\d+)$/.exec(window.location.hash||'');
 mostrar(m ? Math.min(folhas.length-1, parseInt(m[1],10)-1) : -1);
 </script>
